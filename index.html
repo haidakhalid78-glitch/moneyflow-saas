@@ -75,8 +75,8 @@ button:focus,input:focus,select:focus{outline:3px solid #16a08540;outline-offset
 const STORAGE_KEY='moneyflow.transactions.v1', BUDGET_KEY='moneyflow.monthlyBudget.v1';
 const $=id=>document.getElementById(id);
 let transactions=loadTransactions();
-let budget=Number(localStorage.getItem(BUDGET_KEY)||0);
-const today=new Date().toISOString().slice(0,10);
+let budget=0;try{budget=Number(localStorage.getItem(BUDGET_KEY)||0);}catch{}
+const now=new Date();const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $('date').value=today;$('month').value=today.slice(0,7);$('budget').value=budget||'';
 
 function loadTransactions(){
@@ -121,7 +121,7 @@ $('txForm').addEventListener('submit',e=>{
  persist();$('amount').value='';$('note').value='';$('month').value=date.slice(0,7);render();
 });
 $('month').addEventListener('change',render);
-$('budget').addEventListener('change',()=>{budget=Math.max(0,Number($('budget').value)||0);localStorage.setItem(BUDGET_KEY,String(budget));render();});
+$('budget').addEventListener('change',()=>{budget=Math.max(0,Number($('budget').value)||0);try{localStorage.setItem(BUDGET_KEY,String(budget));}catch{}render();});
 $('exportCsv').addEventListener('click',()=>{
  const rows=[['date','type','category','amount_mad','note'],...transactions.map(t=>[t.date,t.type,t.category,t.amount,t.note||''])];
  const csv=rows.map(row=>row.map(value=>{let v=String(value??'');if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');
@@ -138,7 +138,7 @@ $('importFile').addEventListener('change',async()=>{
   transactions=incoming;budget=Math.max(0,Number(data.budget)||0);$('budget').value=budget||'';localStorage.setItem(BUDGET_KEY,String(budget));persist();render();alert('Sauvegarde restaurée.');
  }catch(err){alert(err.message||'Impossible de lire ce fichier.');}finally{$('importFile').value='';}
 });
-$('clearAll').addEventListener('click',()=>{if(confirm('Effacer toutes les transactions et le budget de cet appareil ?')){transactions=[];budget=0;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(BUDGET_KEY);$('budget').value='';render();}});
+$('clearAll').addEventListener('click',()=>{if(confirm('Effacer toutes les transactions et le budget de cet appareil ?')){transactions=[];budget=0;try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(BUDGET_KEY);}catch{}$('budget').value='';render();}});
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
