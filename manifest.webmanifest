@@ -1,0 +1,14 @@
+{
+  "name": "MoneyFlow — Budget personnel",
+  "short_name": "MoneyFlow",
+  "description": "Suivi local des revenus, dépenses et budgets.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f7fa",
+  "theme_color": "#102a43",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
