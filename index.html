@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><meta name="description" content="MoneyFlow — suivi simple des revenus, dépenses et budgets, avec stockage local.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MoneyFlow — Budget personnel</title>
+<style>
+:root{color-scheme:light;--navy:#102a43;--blue:#176b87;--teal:#16a085;--bg:#f3f7fa;--panel:#fff;--line:#dce5eb;--muted:#647789;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#173042;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:22px 0}.wrap{width:min(1100px,calc(100% - 28px));margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:1.4rem;font-weight:800;letter-spacing:.02em}.brand span{color:#63d6bd}
+main{padding:24px 0 48px}.sub{color:#d4e1eb;margin:4px 0 0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #1730420a;margin-bottom:16px}
+.metric small{color:var(--muted);font-weight:650}.metric strong{display:block;font-size:1.55rem;margin-top:7px}.positive{color:#13866d}.negative{color:var(--red)}
+.layout{display:grid;grid-template-columns:minmax(270px,0.9fr) minmax(0,1.5fr);gap:16px;align-items:start}
+h2{font-size:1.1rem;margin:0 0 14px}label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #cbd8e1;border-radius:9px;background:#fff;color:#173042;font:inherit}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(.94)}button.secondary{background:#e7eff4;color:#173042}button.danger{background:#fff0ee;color:#a93226}
+button:focus,input:focus,select:focus{outline:3px solid #16a08540;outline-offset:1px}
+.form-actions,.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.toolbar{justify-content:space-between;align-items:end}.toolbar .filter{max-width:210px}
+.list{display:flex;flex-direction:column;gap:8px}.tx{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+.tx strong{display:block}.tx small{color:var(--muted)}.amount{font-weight:800;white-space:nowrap}.amount.income{color:#13866d}.amount.expense{color:var(--red)}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #cbd8e1;border-radius:12px}
+.progress{height:10px;background:#e8eef2;border-radius:99px;overflow:hidden;margin:12px 0}.progress>div{height:100%;width:0;background:var(--teal);transition:width .2s}
+.bar-row{display:grid;grid-template-columns:100px 1fr 90px;gap:8px;align-items:center;margin:9px 0;font-size:13px}.bar{height:9px;background:#edf2f5;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:#329c91}
+.notice{font-size:13px;color:var(--muted);background:#eef6f7;padding:12px;border-radius:10px;margin-top:14px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.tx{grid-template-columns:1fr auto}.tx button{grid-column:1/-1}.metric strong{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><div class="brand">Money<span>Flow</span></div><p class="sub">Ton budget, plus clair. Tes données restent sur cet appareil.</p></div><div class="form-actions"><button class="secondary" id="exportJson">Sauvegarder</button><button class="secondary" id="importBtn">Restaurer</button><input id="importFile" type="file" accept="application/json" hidden></div></div></header>
+<main class="wrap">
+<section class="grid" aria-label="Résumé du mois">
+<div class="card metric"><small>Revenus du mois</small><strong id="incomeTotal" class="positive">0 MAD</strong></div>
+<div class="card metric"><small>Dépenses du mois</small><strong id="expenseTotal" class="negative">0 MAD</strong></div>
+<div class="card metric"><small>Solde du mois</small><strong id="balanceTotal">0 MAD</strong></div>
+<div class="card metric"><small>Transactions</small><strong id="txCount">0</strong></div>
+</section>
+<div class="layout">
+<section>
+<div class="card">
+<h2>Ajouter une transaction</h2>
+<form id="txForm">
+<label for="type">Type</label><select id="type"><option value="expense">Dépense</option><option value="income">Revenu</option></select>
+<label for="amount">Montant (MAD)</label><input id="amount" type="number" min="0.01" max="100000000" step="0.01" required placeholder="Ex. 120">
+<label for="category">Catégorie</label><select id="category"><option>Alimentation</option><option>Transport</option><option>Logement</option><option>Santé</option><option>Factures</option><option>Loisirs</option><option>Shopping</option><option>Salaire</option><option>Freelance</option><option>Autre</option></select>
+<label for="date">Date</label><input id="date" type="date" required>
+<label for="note">Note (facultatif)</label><input id="note" maxlength="120" placeholder="Ex. Courses de la semaine">
+<div class="form-actions"><button type="submit">Ajouter</button></div>
+</form>
+</div>
+<div class="card">
+<h2>Budget mensuel</h2>
+<label for="budget">Plafond de dépenses (MAD)</label><input id="budget" type="number" min="0" max="100000000" step="1" placeholder="Ex. 5000">
+<div class="progress"><div id="budgetBar"></div></div>
+<p id="budgetText" class="sub" style="color:#647789">Définis un plafond pour suivre tes dépenses.</p>
+</div>
+</section>
+<section>
+<div class="card">
+<div class="toolbar"><h2>Historique</h2><div class="filter"><label for="month">Mois affiché</label><input id="month" type="month"></div></div>
+<div id="txList" class="list"><div class="empty">Aucune transaction pour ce mois.</div></div>
+<div class="form-actions"><button class="secondary" id="exportCsv">Exporter CSV</button><button class="danger" id="clearAll">Effacer mes données</button></div>
+</div>
+<div class="card"><h2>Dépenses par catégorie</h2><div id="categoryBreakdown"><div class="empty">Ajoute des dépenses pour voir la répartition.</div></div></div>
+</section>
+</div>
+<p class="notice">Confidentialité : MoneyFlow stocke les données dans le stockage local de ton navigateur. Elles ne sont ni synchronisées ni sauvegardées sur un serveur. Exporte régulièrement une copie JSON. Effacer les données du navigateur peut supprimer tes transactions.</p>
+</main>
+<script>
+const STORAGE_KEY='moneyflow.transactions.v1', BUDGET_KEY='moneyflow.monthlyBudget.v1';
+const $=id=>document.getElementById(id);
+let transactions=loadTransactions();
+let budget=Number(localStorage.getItem(BUDGET_KEY)||0);
+const today=new Date().toISOString().slice(0,10);
+$('date').value=today;$('month').value=today.slice(0,7);$('budget').value=budget||'';
+
+function loadTransactions(){
+ try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(data)?data.filter(validTx):[];}
+ catch{return [];}
+}
+function validTx(t){return t&&typeof t.id==='string'&&['income','expense'].includes(t.type)&&Number.isFinite(Number(t.amount))&&Number(t.amount)>0&&typeof t.category==='string'&&typeof t.date==='string';}
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(transactions));}catch{alert('Stockage indisponible. Exporte tes données et libère de l’espace.');}}
+function money(n){return new Intl.NumberFormat('fr-MA',{style:'currency',currency:'MAD',maximumFractionDigits:2}).format(n);}
+function selectedMonth(){return $('month').value||today.slice(0,7);}
+function monthTx(){return transactions.filter(t=>t.date.slice(0,7)===selectedMonth());}
+function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
+function render(){
+ const list=monthTx(),income=list.filter(t=>t.type==='income').reduce((a,t)=>a+Number(t.amount),0),expenses=list.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.amount),0),balance=income-expenses;
+ $('incomeTotal').textContent=money(income);$('expenseTotal').textContent=money(expenses);$('balanceTotal').textContent=money(balance);$('balanceTotal').className=balance>=0?'positive':'negative';$('txCount').textContent=list.length;
+ const container=$('txList');container.replaceChildren();
+ if(!list.length)container.append(node('div','empty','Aucune transaction pour ce mois.'));
+ list.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).forEach(t=>{
+  const row=node('div','tx'),info=node('div'),name=node('strong', '',t.note||t.category),meta=node('small','',t.date+' · '+t.category);
+  info.append(name,meta);const amount=node('div','amount '+t.type,(t.type==='income'?'+':'−')+' '+money(Number(t.amount)));
+  const del=node('button','danger','Supprimer');del.type='button';del.addEventListener('click',()=>{if(confirm('Supprimer cette transaction ?')){transactions=transactions.filter(x=>x.id!==t.id);persist();render();}});
+  row.append(info,amount,del);container.append(row);
+ });
+ renderBudget(expenses);renderCategories(list);
+}
+function renderBudget(expenses){
+ const pct=budget>0?Math.min(100,expenses/budget*100):0;
+ $('budgetBar').style.width=pct+'%';
+ $('budgetText').textContent=budget>0?money(expenses)+' dépensés sur '+money(budget)+' ('+Math.round(pct)+' %).'+(expenses>budget?' Plafond dépassé.':''):'Définis un plafond pour suivre tes dépenses.';
+}
+function renderCategories(list){
+ const totals={};list.filter(t=>t.type==='expense').forEach(t=>totals[t.category]=(totals[t.category]||0)+Number(t.amount));
+ const entries=Object.entries(totals).sort((a,b)=>b[1]-a[1]),root=$('categoryBreakdown');root.replaceChildren();
+ if(!entries.length){root.append(node('div','empty','Ajoute des dépenses pour voir la répartition.'));return;}
+ const max=entries[0][1];
+ entries.forEach(([name,value])=>{const row=node('div','bar-row'),label=node('div','',name),track=node('div','bar'),fill=node('span');fill.style.width=(value/max*100)+'%';track.append(fill);const amount=node('div','',money(value));row.append(label,track,amount);root.append(row);});
+}
+$('txForm').addEventListener('submit',e=>{
+ e.preventDefault();const amount=Number($('amount').value),date=$('date').value,note=$('note').value.trim();
+ if(!Number.isFinite(amount)||amount<=0||amount>100000000||!date){alert('Vérifie le montant et la date.');return;}
+ transactions.push({id:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(16).slice(2),type:$('type').value,amount,category:$('category').value,date,note});
+ persist();$('amount').value='';$('note').value='';$('month').value=date.slice(0,7);render();
+});
+$('month').addEventListener('change',render);
+$('budget').addEventListener('change',()=>{budget=Math.max(0,Number($('budget').value)||0);localStorage.setItem(BUDGET_KEY,String(budget));render();});
+$('exportCsv').addEventListener('click',()=>{
+ const rows=[['date','type','category','amount_mad','note'],...transactions.map(t=>[t.date,t.type,t.category,t.amount,t.note||''])];
+ const csv=rows.map(row=>row.map(value=>{let v=String(value??'');if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');
+ download('moneyflow-transactions.csv','text/csv;charset=utf-8',csv);
+});
+$('exportJson').addEventListener('click',()=>download('moneyflow-backup.json','application/json',JSON.stringify({version:1,transactions,budget},null,2)));
+function download(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async()=>{
+ const file=$('importFile').files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.transactions;
+  if(!Array.isArray(incoming)||!incoming.every(validTx))throw new Error('Format de sauvegarde invalide.');
+  if(!confirm('Remplacer les transactions actuelles par '+incoming.length+' transactions ?'))return;
+  transactions=incoming;budget=Math.max(0,Number(data.budget)||0);$('budget').value=budget||'';localStorage.setItem(BUDGET_KEY,String(budget));persist();render();alert('Sauvegarde restaurée.');
+ }catch(err){alert(err.message||'Impossible de lire ce fichier.');}finally{$('importFile').value='';}
+});
+$('clearAll').addEventListener('click',()=>{if(confirm('Effacer toutes les transactions et le budget de cet appareil ?')){transactions=[];budget=0;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(BUDGET_KEY);$('budget').value='';render();}});
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
