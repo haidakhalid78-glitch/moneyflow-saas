@@ -6,7 +6,7 @@
 <p class="muted">MoneyFlow · Service de configuration</p><h1>Configuration personnalisée de votre budget</h1>
 <p>Un accompagnement ponctuel pour adapter le suivi de vos revenus et dépenses à votre activité.</p>
 <div class="price">18 € <span class="muted" style="font-size:14px;font-weight:500">paiement unique</span></div>
-<a class="pay" href="https://www.paypal.com/ncp/payment/AXM8E7NNWD57Y" target="_blank" rel="noopener noreferrer">Payer 18 € avec PayPal</a>
+<span class="pay" style="background:#64748b;cursor:not-allowed">Paiement en pause — canal de livraison à configurer</span>
 <h2>Livrables inclus</h2><ul>
 <li>Configuration des catégories et du budget mensuel de départ.</li>
 <li>Import initial d’un fichier CSV fourni volontairement, si le format est compatible.</li>
@@ -14,15 +14,6 @@
 <li>Une session de prise en main et une vérification du fonctionnement.</li>
 </ul>
 <p class="fine">MoneyFlow reste une application locale : les données sont stockées dans le navigateur de l’utilisateur. Pas de compte, de synchronisation cloud, de connexion bancaire ni d’abonnement. Ne transmettez jamais vos identifiants bancaires, mots de passe ou numéros de carte. Les fichiers financiers ne sont demandés qu’avec votre consentement et sont supprimés après livraison, sauf accord explicite différent.</p>
-<h2>Après paiement : préciser votre besoin</h2>
-<form name="moneyflow-paid-order" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-<input type="hidden" name="form-name" value="moneyflow-paid-order"><p hidden><label>Ne pas remplir <input name="bot-field"></label></p>
-<label for="customer">Nom</label><input id="customer" name="nom" maxlength="100" required>
-<label for="email">E-mail de suivi</label><input id="email" name="email" type="email" maxlength="160" required>
-<label for="reference">Référence de transaction PayPal</label><input id="reference" name="paypal-reference" maxlength="100" required>
-<label for="profile">Votre activité et les catégories souhaitées</label><textarea id="profile" name="besoin" maxlength="1500" required></textarea>
-<label style="display:flex;gap:9px;align-items:flex-start;font-weight:400"><input type="checkbox" name="consentement" value="oui" required style="width:auto;margin-top:5px">J’accepte que ces informations soient utilisées pour préparer et livrer cette prestation.</label>
-<button type="submit">Envoyer ma demande</button></form>
-<p class="fine">Le formulaire nécessite Netlify Forms activé sur l’hébergement. Vérifiez sa détection et les soumissions dans le tableau de bord après déploiement. La commande est traitée manuellement après vérification du paiement.</p>
+<div class="fine" style="padding:14px;background:#fff7e6;border-left:4px solid #d69e36;border-radius:8px"><strong>Commande non ouverte pour le moment.</strong> Le site n’a pas encore de canal de contact et de transmission des livrables vérifié. Le paiement sera réactivé après configuration et test de ce parcours. Ne transmettez aucune donnée confidentielle.</div>
 <a class="back" href="index.html">← Retour à MoneyFlow</a>
 </section></main></body></html>
