@@ -40,4 +40,6 @@ This is a usable local-first web app, **not yet a full SaaS**. It has no user au
 
 A zero-upfront-cost first offer is a customized budget setup or spreadsheet-to-MoneyFlow migration service for freelancers and small shops. Validate demand before adding cloud accounts or subscriptions. Never collect a customer's financial records without clear consent and an appropriate secure storage design.
 
-No payment link, hosted deployment, or verified sales are configured.
+## Paid service checkout
+
+A separate `payment.html` page contains a fixed 18 EUR PayPal checkout and the public support address `Cleanerfootprint@gmail.com`. The offer is a one-time, manually fulfilled setup service; payment does not automatically provision or configure the app. The buyer must contact support with the transaction reference and agree the scope. No PayPal webhook, automated order intake, hosted fulfillment workflow, or verified sales are configured. Confirm the live deployment and test the checkout path before advertising it.
