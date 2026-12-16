@@ -23,7 +23,7 @@ Open `index.html` in a modern browser. For PWA/offline testing, serve the folder
 
 ## Current product status
 
-This is a usable local-first web app, **not yet a full SaaS**. It has no user authentication, cloud sync, multi-device access, subscription system, or payment checkout. Those features require a secure backend, database, privacy/security review, and operating costs; do not claim they exist.
+This is a usable local-first web app, **not yet a full SaaS**. It has no user authentication, cloud sync, multi-device access, or subscription system. A separate one-time service checkout exists in `payment.html`; it does not unlock software features or provision an account. Cloud features would require a secure backend, database, privacy/security review, and operating costs; do not claim they exist.
 
 ## Manual QA checklist
 
