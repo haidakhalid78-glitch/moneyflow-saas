@@ -7,6 +7,23 @@
 <p>Un accompagnement ponctuel pour adapter le suivi de vos revenus et dépenses à votre activité.</p>
 <div class="price">18 € <span class="muted" style="font-size:14px;font-weight:500">paiement unique</span></div>
 <a class="pay" href="mailto:Cleanerfootprint@gmail.com?subject=MoneyFlow%20%E2%80%94%20demande%20de%20commande&body=Bonjour%2C%0AJe%20souhaite%20commander%20la%20configuration%20MoneyFlow%20%C3%A0%2018%20%E2%82%AC.%0AMerci%20de%20me%20confirmer%20la%20proc%C3%A9dure%20de%20paiement%20avec%20un%20lien%20PayPal%20d%C3%A9di%C3%A9%20%C3%A0%20MoneyFlow.%0A%0AMon%20besoin%20%3A%0A">Demander le lien de paiement MoneyFlow</a>
+<h2 id="commande">Demander votre lien PayPal dédié</h2>
+<p class="fine">MoneyFlow n’a pas encore de lien de paiement distinct actif. Envoyez votre demande ci-dessous ; nous vous confirmerons le montant et le lien dédié par e-mail avant tout règlement. Aucun paiement n’est demandé ici.</p>
+<form id="moneyFlowRequest">
+<label for="buyerName">Nom</label><input id="buyerName" maxlength="100" required>
+<label for="buyerEmail">E-mail</label><input id="buyerEmail" type="email" maxlength="160" required>
+<label for="activity">Votre activité</label><input id="activity" maxlength="160" required placeholder="Ex. indépendant, boutique, association">
+<label for="setupNeed">Ce que vous souhaitez configurer</label><textarea id="setupNeed" maxlength="1200" required placeholder="Catégories, budget, import CSV éventuel, etc."></textarea>
+<button type="submit">Envoyer ma demande de paiement</button>
+</form>
+<script>
+document.getElementById('moneyFlowRequest').addEventListener('submit',function(event){
+ event.preventDefault();
+ const fields=[['Nom','buyerName'],['E-mail','buyerEmail'],['Activité','activity'],['Besoin','setupNeed']];
+ const body=fields.map(([label,id])=>label+' : '+document.getElementById(id).value.trim()).join('\\n\\n');
+ window.location.href='mailto:Cleanerfootprint@gmail.com?subject='+encodeURIComponent('Demande de lien PayPal dédié — MoneyFlow')+'&body='+encodeURIComponent(body);
+});
+</script>
 <h2>Livrables inclus</h2><ul>
 <li>Configuration des catégories et du budget mensuel de départ.</li>
 <li>Import initial d’un fichier CSV fourni volontairement, si le format est compatible.</li>
