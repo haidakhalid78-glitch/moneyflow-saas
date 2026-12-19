@@ -20,7 +20,7 @@
 document.getElementById('moneyFlowRequest').addEventListener('submit',function(event){
  event.preventDefault();
  const fields=[['Nom','buyerName'],['E-mail','buyerEmail'],['Activité','activity'],['Besoin','setupNeed']];
- const body=fields.map(([label,id])=>label+' : '+document.getElementById(id).value.trim()).join('\\n\\n');
+ const body=fields.map(([label,id])=>label+' : '+document.getElementById(id).value.trim()).join('\n\n');
  window.location.href='mailto:Cleanerfootprint@gmail.com?subject='+encodeURIComponent('Demande de lien PayPal dédié — MoneyFlow')+'&body='+encodeURIComponent(body);
 });
 </script>
